@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTelegramBot(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.username is string && data.username.size() <= 64 &&
+             data.description is string && data.description.size() <= 300 &&
+             data.botToken is string && data.botToken.size() <= 120 &&
+             data.pythonScript is string && data.pythonScript.size() >= 1 && data.pythonScript.size() <= 50000 &&
+             data.status in ['ONLINE', 'OFFLINE', 'DEPLOYING', 'ERROR'] &&
+             data.templateId is string && data.templateId.size() <= 50 &&
+             data.uptimeSeconds is int && data.uptimeSeconds >= 0 &&
+             data.messagesHandled is int && data.messagesHandled >= 0 &&
+             data.errorCount is int && data.errorCount >= 0 &&
+             data.lastError is string && data.lastError.size() <= 500 &&
+             (!('lastHeartbeatAt' in data) || (data.lastHeartbeatAt is timestamp && data.lastHeartbeatAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBotLogEntry(data, botId) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.botId is string && data.botId == botId &&
+             data.level in ['INFO', 'SUCCESS', 'WARN', 'ERROR', 'EVENT'] &&
+             data.source in ['DEPLOY', 'TELEGRAM', 'PYTHON', 'SYSTEM'] &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/bots/{botId} {
+      allow get: if isOwner(userId) && isValidId(botId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(botId) &&
+                       isValidTelegramBot(incoming()) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'username', 'description', 'botToken',
+                         'pythonScript', 'status', 'templateId', 'uptimeSeconds',
+                         'messagesHandled', 'errorCount', 'lastError', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'username', 'description', 'botToken',
+                         'pythonScript', 'status', 'templateId', 'uptimeSeconds',
+                         'messagesHandled', 'errorCount', 'lastError', 'lastHeartbeatAt',
+                         'createdAt', 'updatedAt'
+                       ]);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(botId) &&
+                       isValidTelegramBot(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'username', 'description', 'botToken', 'pythonScript',
+                           'templateId', 'status', 'lastError', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'username', 'uptimeSeconds', 'messagesHandled',
+                           'errorCount', 'lastError', 'lastHeartbeatAt', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(botId);
+
+      match /logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(botId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(botId) &&
+                         isValidId(logId) &&
+                         isValidBotLogEntry(incoming(), botId) &&
+                         incoming().keys().hasAll(['userId', 'botId', 'level', 'source', 'message', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'botId', 'level', 'source', 'message', 'createdAt']) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/bots/$(botId));
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(botId) && isValidId(logId);
+      }
+    }
+  }
+}

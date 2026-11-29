@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">PyBot Host</string>
+    <string name="auth_headline">Host Python Telegram Bots Free</string>
+    <string name="auth_subtitle">Write Python handlers, deploy in one tap, and monitor live online/offline status with real-time logs.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="dashboard_title">PyBot Fleet</string>
+    <string name="deploy_bot_cta">Deploy Bot</string>
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_deploying">Deploying</string>
+    <string name="status_error">Error</string>
+    <string name="empty_fleet_title">No Bots Deployed Yet</string>
+    <string name="empty_fleet_subtitle">Pick a ready-made Python template or write your own Telegram bot script and deploy it in seconds.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="tab_monitor">Monitor</string>
+    <string name="tab_script">Py Script</string>
+    <string name="tab_config">Config</string>
+    <string name="action_start_bot">Go Online</string>
+    <string name="action_stop_bot">Stop Bot</string>
+    <string name="action_validate_py">Validate Py</string>
+    <string name="action_save_script">Save</string>
+    <string name="action_save_deploy">Save &amp; Deploy</string>
+    <string name="sandbox_title">Interactive Py Sandbox</string>
+    <string name="sandbox_hint">Send /start or any message to test your script…</string>
+    <string name="logs_title">Live Runtime Console</string>
+    <string name="clear_logs">Clear Logs</string>
+    <string name="delete_bot">Delete Bot</string>
+    <string name="botfather_guide">Open @BotFather in Telegram, send /newbot, and paste your HTTP API token below to host your bot live.</string>
+</resources>

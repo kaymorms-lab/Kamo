@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "TelegramBot": {
+      "title": "TelegramBot",
+      "description": "A user-hosted Python Telegram bot configuration, script, and live runtime telemetry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the bot owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the deployed Telegram bot (1-60 chars)."
+        },
+        "username": {
+          "type": "string",
+          "description": "Telegram @username returned by Bot API getMe or entered by user (0-64 chars)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short summary of the bot's purpose (0-300 chars)."
+        },
+        "botToken": {
+          "type": "string",
+          "description": "Telegram BotFather HTTP API token stored privately under the owner's user subtree."
+        },
+        "pythonScript": {
+          "type": "string",
+          "description": "Python bot handler source code executed by the runtime (1-50000 chars)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ONLINE", "OFFLINE", "DEPLOYING", "ERROR"],
+          "description": "Current online/offline hosting status."
+        },
+        "templateId": {
+          "type": "string",
+          "description": "Starter template identifier used to create the bot."
+        },
+        "uptimeSeconds": {
+          "type": "integer",
+          "description": "Cumulative hosted uptime in seconds."
+        },
+        "messagesHandled": {
+          "type": "integer",
+          "description": "Total Telegram updates processed by the Python script."
+        },
+        "errorCount": {
+          "type": "integer",
+          "description": "Count of runtime or Telegram API errors encountered."
+        },
+        "lastError": {
+          "type": "string",
+          "description": "Most recent error message if any, or empty string."
+        },
+        "lastHeartbeatAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest polling heartbeat (clients submit FieldValue.serverTimestamp())."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (clients submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "username",
+        "description",
+        "botToken",
+        "pythonScript",
+        "status",
+        "templateId",
+        "uptimeSeconds",
+        "messagesHandled",
+        "errorCount",
+        "lastError",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BotLogEntry": {
+      "title": "BotLogEntry",
+      "description": "Immutable deployment, Telegram polling, or Python execution log entry for a bot.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the bot owner."
+        },
+        "botId": {
+          "type": "string",
+          "description": "Parent TelegramBot document ID."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["INFO", "SUCCESS", "WARN", "ERROR", "EVENT"],
+          "description": "Log severity level."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["DEPLOY", "TELEGRAM", "PYTHON", "SYSTEM"],
+          "description": "Originating subsystem for the log line."
+        },
+        "message": {
+          "type": "string",
+          "description": "Formatted log message (1-1000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "botId",
+        "level",
+        "source",
+        "message",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/bots/{botId}": {
+      "schema": {
+        "$ref": "#/entities/TelegramBot"
+      },
+      "description": "User-owned Python Telegram bot configurations, scripts, and online/offline status."
+    },
+    "/users/{userId}/bots/{botId}/logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/BotLogEntry"
+      },
+      "description": "Append-only runtime and deployment logs scoped to a specific bot and owner."
+    }
+  }
+}

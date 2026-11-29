@@ -1,0 +1,6 @@
+{
+  "name": "PyBot Host",
+  "description": "Deploy, host, and monitor Python Telegram bots with live online/offline status indicators and real-time logs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
